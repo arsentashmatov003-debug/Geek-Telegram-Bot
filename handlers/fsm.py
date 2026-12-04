@@ -1,0 +1,53 @@
+from aiogram import Router
+from aiogram.filters import Command
+from aiogram.fsm.state import StatesGroup, State
+from aiogram.fsm.context import FSMContext
+from aiogram.types import Message
+
+router = Router()
+
+
+class Registration(StatesGroup):
+    name = State()
+    age = State()
+    phone = State()
+
+
+@router.message(Command("form"))
+async def start_form(message: Message, state: FSMContext):
+    await state.set_state(Registration.name)
+    await message.answer("Привет! Давай заполним анкету.\nКак тебя зовут?")
+
+
+@router.message(Registration.name)
+async def get_name(message: Message, state: FSMContext):
+    await state.update_data(name=message.text)
+    await state.set_state(Registration.age)
+    await message.answer("Сколько тебе лет?")
+
+
+@router.message(Registration.age)
+async def get_age(message: Message, state: FSMContext):
+    if not message.text.isdigit():
+        await message.answer("Возраст должен быть числом. Попробуй ещё раз.")
+        return
+
+    await state.update_data(age=message.text)
+    await state.set_state(Registration.phone)
+    await message.answer("Напиши свой номер телефона:")
+
+
+@router.message(Registration.phone)
+async def get_phone(message: Message, state: FSMContext):
+    await state.update_data(phone=message.text)
+
+    data = await state.get_data()
+
+    await message.answer(
+        "Анкета успешно заполнена!\n\n"
+        f"Имя: {data['name']}\n"
+        f"Возраст: {data['age']}\n"
+        f"Телефон: {data['phone']}"
+    )
+
+    await state.clear()

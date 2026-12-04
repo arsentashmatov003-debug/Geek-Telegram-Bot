@@ -6,6 +6,7 @@ import logging
 from decouple import config
 from datetime import datetime
 import random
+from handlers.fsm import router as fsm_router
 
 token_bot = config("TOKEN")
 bot= Bot(token=token_bot)
@@ -45,6 +46,7 @@ async def mem_handler(message:Message):
 async def main():
     dp = Dispatcher()
     dp.include_router(router=router)
+    dp.include_router(router=fsm_router)
     await dp.start_polling(bot)
 
 if __name__ == '__main__':
