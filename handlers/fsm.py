@@ -4,6 +4,8 @@ from aiogram.fsm.state import StatesGroup, State
 from aiogram.fsm.context import FSMContext
 from aiogram.types import Message
 
+from database.main_db import add_registration
+
 router = Router()
 
 
@@ -28,11 +30,11 @@ async def get_name(message: Message, state: FSMContext):
 
 @router.message(Registration.age)
 async def get_age(message: Message, state: FSMContext):
-    if not message.text.isdigit():
+    if not message.text or not message.text.isdigit():
         await message.answer("Возраст должен быть числом. Попробуй ещё раз.")
         return
 
-    await state.update_data(age=message.text)
+    await state.update_data(age=int(message.text))
     await state.set_state(Registration.phone)
     await message.answer("Напиши свой номер телефона:")
 
@@ -43,8 +45,14 @@ async def get_phone(message: Message, state: FSMContext):
 
     data = await state.get_data()
 
+    await add_registration(
+        data["name"],
+        data["age"],
+        data["phone"]
+    )
+
     await message.answer(
-        "Анкета успешно заполнена!\n\n"
+        "Анкета успешно заполнена и сохранена в базе данных!\n\n"
         f"Имя: {data['name']}\n"
         f"Возраст: {data['age']}\n"
         f"Телефон: {data['phone']}"
