@@ -66,11 +66,6 @@ async def main():
     await dp.start_polling(bot)
 
 
-    await dp.start_polling(
-        bot,
-        on_startup=on_startup
-    )
-
 
 if __name__ == '__main__':
     logging.basicConfig(level=logging.INFO)
