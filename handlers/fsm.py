@@ -4,7 +4,7 @@ from aiogram.fsm.state import StatesGroup, State
 from aiogram.fsm.context import FSMContext
 from aiogram.types import Message
 
-from database.main_db import add_registration
+from database.main_db import add_registration, get_registrations
 
 router = Router()
 
@@ -59,3 +59,22 @@ async def get_phone(message: Message, state: FSMContext):
     )
 
     await state.clear()
+@router.message(Command("registrations"))
+async def show_registrations(message: Message):
+    registrations = await get_registrations()
+
+    if not registrations:
+        await message.answer("Пока нет сохранённых анкет.")
+        return
+
+    text = "Список анкет:\n\n"
+
+    for registration_id, name, age, phone in registrations:
+        text += (
+            f"ID: {registration_id}\n"
+            f"Имя: {name}\n"
+            f"Возраст: {age}\n"
+            f"Телефон: {phone}\n\n"
+        )
+
+    await message.answer(text)
