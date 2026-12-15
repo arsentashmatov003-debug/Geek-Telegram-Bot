@@ -1,3 +1,4 @@
+
 from aiogram import Bot, Dispatcher, Router, F
 from aiogram.types import Message, FSInputFile
 from aiogram.filters import Command
@@ -8,6 +9,7 @@ from datetime import datetime
 import random
 
 from handlers.fsm import router as fsm_router
+from handlers.products import router as products_router
 from database.main_db import create_table
 
 token_bot = config("TOKEN")
@@ -55,16 +57,15 @@ async def on_startup():
     print("Бот запущен!")
 
 
-
 async def main():
     dp = Dispatcher()
     dp.include_router(router=router)
     dp.include_router(router=fsm_router)
+    dp.include_router(router=products_router)
 
     dp.startup.register(on_startup)
 
     await dp.start_polling(bot)
-
 
 
 if __name__ == '__main__':
